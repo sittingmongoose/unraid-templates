@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommunityApplications>
+  <Profile>Unraid Docker templates maintained by sittingmongoose, starting with AI Account Center.</Profile>
+  <Icon>https://raw.githubusercontent.com/sittingmongoose/unraid-templates/main/icons/ai-account-center.png</Icon>
+  <WebPage>https://github.com/sittingmongoose/unraid-templates</WebPage>
+  <Project>https://github.com/sittingmongoose/ai-account-center</Project>
+</CommunityApplications>
