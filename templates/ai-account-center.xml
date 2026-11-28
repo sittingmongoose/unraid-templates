@@ -3,37 +3,34 @@
   <Name>ai-account-center</Name>
   <Repository>sittingmongoose/ai-account-center:latest</Repository>
   <Registry>https://hub.docker.com/r/sittingmongoose/ai-account-center</Registry>
-  <Network>bridge</Network>
-  <MyIP/>
+  <Network>aac-proxy</Network>
+  <MyIP>172.28.0.10</MyIP>
   <Shell>bash</Shell>
   <Privileged>false</Privileged>
   <Support>https://github.com/sittingmongoose/ai-account-center/issues</Support>
   <Project>https://github.com/sittingmongoose/ai-account-center</Project>
-  <Overview>AI Account Center is a self-hosted dashboard for tracking AI coding subscription quotas, reset claims, Analytics, Status, Scoreboard, native trays, and shared agent usage snapshots. The container runs a minimal pure-Rust Debian runtime (UID 1000, no Node, Bun, or Python) carrying pinned cross-OS host agents (Linux, macOS, Windows), usage scanners, Cursor readers, and deploy-lineage metadata. Default host port is 3010 (mapped to container port 3000) to avoid collisions on port 3000. Network defaults to bridge; when serving behind an HTTPS reverse proxy such as SWAG, connect both containers to a dedicated custom Docker bridge network (for example, aac-proxy) with static IPs and list the proxy IP in dashboard_tls.trusted_proxy_addresses.</Overview>
+  <Overview>AI Account Center is a self-hosted dashboard for tracking AI coding subscription quotas, reset claims, Analytics, Status, Scoreboard, native trays, and shared agent usage snapshots. The container runs a minimal pure-Rust Debian runtime (UID 1000, no Node, Bun, or Python) carrying pinned cross-OS host agents (Linux, macOS, Windows), usage scanners, Cursor readers, and deploy-lineage metadata. Default host port is 3010 (mapped to container port 3000) to avoid collisions on port 3000. Network defaults to the custom bridge network aac-proxy at 172.28.0.10, which must exist before install (docker network create --driver bridge --subnet 172.28.0.0/24 --ip-range 172.28.0.2/32 --gateway 172.28.0.1 aac-proxy); an HTTPS reverse proxy such as SWAG joins the same network at 172.28.0.2, which is listed in dashboard_tls.trusted_proxy_addresses. Choose bridge instead if you do not use a reverse proxy. Sign-in comes from the saved config.yaml in the CCS data directory.</Overview>
   <Category>Tools:Utilities Productivity: Network:Management</Category>
   <WebUI>http://[IP]:[PORT:3010]</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/sittingmongoose/unraid-templates/main/templates/ai-account-center.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/sittingmongoose/unraid-templates/main/icons/ai-account-center.png</Icon>
-  <ExtraParams>--init --user 1000:1000</ExtraParams>
+  <ExtraParams>--init --user 1000:1000 --memory=8g</ExtraParams>
   <PostArgs/>
   <DateInstalled/>
   <DonateText/>
   <DonateLink/>
-  <Requires>Appdata CCS and SSH directories must be owned by UID/GID 1000:1000 with mode 0700 (private SSH keys mode 0600). Do not run Unraid New Permissions or Docker Safe New Perms against the AI Account Center appdata folder. For reverse-proxy HTTPS (e.g. SWAG), create a dedicated custom bridge network such as aac-proxy so the reverse proxy reaches this container from a dedicated trusted IP.</Requires>
+  <Requires>Appdata CCS and SSH directories must be owned by UID/GID 1000:1000 with mode 0700 (private SSH keys mode 0600). Do not run Unraid New Permissions or Docker Safe New Perms against the AI Account Center appdata folder. Create the custom bridge network aac-proxy before install (see Overview), or switch Network to bridge. For reverse-proxy HTTPS (e.g. SWAG), attach the proxy to aac-proxy so it reaches this container from its one trusted IP, 172.28.0.2.</Requires>
   <Config Name="Dashboard Port" Target="3000" Default="3010" Mode="tcp" Description="Host port mapped to container port 3000. Defaults to 3010 to avoid port 3000 collisions." Type="Port" Display="always" Required="true" Mask="false">3010</Config>
   <Config Name="CCS Data Directory" Target="/home/node/.ccs" Default="/mnt/user/appdata/ai-account-center/ccs" Mode="rw" Description="Persistent AI Account Center state directory (store/aac.redb, config.yaml, auth, deployed-build.json). Owned by 1000:1000, mode 0700." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/ai-account-center/ccs</Config>
   <Config Name="SSH Config and Keys (Read-Only)" Target="/home/node/.ssh" Default="/mnt/user/appdata/ai-account-center/ssh" Mode="ro" Description="Narrowly scoped read-only SSH config, known_hosts, and agent identity keys for remote computers. Owned by 1000:1000 (dir 0700, private keys 0600). Never mount host root keys." Type="Path" Display="always" Required="false" Mask="false">/mnt/user/appdata/ai-account-center/ssh</Config>
-  <Config Name="Agent Usage Snapshot Share (Optional)" Target="/mnt/Cursor/aac-usage" Default="" Mode="rw,slave" Description="Optional shared folder (for example an NFS/SMB mount) where AAC writes usage.json, usage.md, and history.json for coding agents. Leave blank if unused." Type="Path" Display="always" Required="false" Mask="false"/>
+  <Config Name="Agent Usage Snapshot Share (Optional)" Target="/mnt/Cursor/aac-usage" Default="" Mode="rw,slave" Description="Optional shared folder (for example an NFS/SMB mount) where AAC writes usage.json, usage.md, and history.json for coding agents. Clear it if unused." Type="Path" Display="always" Required="false" Mask="false">/mnt/remotes/TRUENAS_Cursor/aac-usage</Config>
   <Config Name="Timezone" Target="TZ" Default="America/New_York" Mode="" Description="IANA timezone name for container logs and timestamps." Type="Variable" Display="always" Required="false" Mask="false">America/New_York</Config>
   <Config Name="Agent SSH Identity File" Target="AAC_AGENT_IDENTITY_FILE" Default="/home/node/.ssh/id_ed25519" Mode="" Description="Container path to the default SSH private key used by agent transport." Type="Variable" Display="always" Required="false" Mask="false">/home/node/.ssh/id_ed25519</Config>
   <Config Name="Agent SSH Known Hosts File" Target="AAC_AGENT_KNOWN_HOSTS_FILE" Default="/home/node/.ssh/known_hosts" Mode="" Description="Container path to the pinned known_hosts file used by agent transport." Type="Variable" Display="always" Required="false" Mask="false">/home/node/.ssh/known_hosts</Config>
   <Config Name="CCS Home" Target="CCS_HOME" Default="/home/node" Mode="" Description="Home directory inside the container." Type="Variable" Display="advanced" Required="true" Mask="false">/home/node</Config>
   <Config Name="CCS Directory" Target="CCS_DIR" Default="/home/node/.ccs" Mode="" Description="Active AI Account Center state directory inside the container." Type="Variable" Display="advanced" Required="true" Mask="false">/home/node/.ccs</Config>
+  <Config Name="Dashboard Computer" Target="AAC_DASHBOARD_COMPUTER" Default="none" Mode="" Description="none: the container is none of your registered computers, so every computer (the old VM included) is reached over SSH through its pinned agent." Type="Variable" Display="advanced" Required="true" Mask="false">none</Config>
   <Config Name="Claude Host Lifecycle" Target="CCS_CLAUDE_HOST_LIFECYCLE" Default="on" Mode="" Description="Enable Claude host sign-in lifecycle integration (on/off)." Type="Variable" Display="advanced" Required="false" Mask="false">on</Config>
   <Config Name="Muse Sign-In" Target="CCS_MUSE_SIGNIN" Default="on" Mode="" Description="Enable Muse sign-in support (on/off)." Type="Variable" Display="advanced" Required="false" Mask="false">on</Config>
   <Config Name="Disable ANSI Color" Target="NO_COLOR" Default="1" Mode="" Description="Keep container logs ASCII without ANSI escape sequences." Type="Variable" Display="advanced" Required="false" Mask="false">1</Config>
-  <Config Name="Dashboard Auth Enabled (Bootstrap)" Target="CCS_DASHBOARD_AUTH_ENABLED" Default="" Mode="" Description="Optional initial auth override (true/false). Leave blank to preserve saved authentication in config.yaml." Type="Variable" Display="advanced" Required="false" Mask="false"/>
-  <Config Name="Dashboard Username (Bootstrap)" Target="CCS_DASHBOARD_USERNAME" Default="" Mode="" Description="Optional initial dashboard username. Leave blank to preserve saved authentication." Type="Variable" Display="advanced" Required="false" Mask="false"/>
-  <Config Name="Dashboard Password Hash (Bootstrap)" Target="CCS_DASHBOARD_PASSWORD_HASH" Default="" Mode="" Description="Optional bcrypt password hash for initial setup. Leave blank to preserve saved authentication." Type="Variable" Display="advanced" Required="false" Mask="true"/>
-  <Config Name="Session Secret (Bootstrap)" Target="CCS_SESSION_SECRET" Default="" Mode="" Description="Optional 64-hex session signing secret for initial setup. Leave blank to preserve saved authentication." Type="Variable" Display="advanced" Required="false" Mask="true"/>
 </Container>
